@@ -3,10 +3,12 @@ package com.finance.in.controller;
 import java.util.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,32 +27,42 @@ public class TransactionController
 {
 	
 	@Autowired
-	private TransactionService transactionService;
-	//create
-	@PostMapping
-	public Transaction createTransaction(@Valid @RequestBody TransactionDto Dto)
-	{
-		return transactionService.save(Dto);
-	}
-	//get
+    private TransactionService service;
+
+	@PreAuthorize("hasAnyAuthority('ADMIN','ANALYST')")
+    @PostMapping
+    public TransactionDto save(@RequestBody @Valid TransactionDto dto)
+    {
+        return service.save(dto);
+    }
+
+	@PreAuthorize("hasAnyAuthority('ADMIN','ANALYST')")
 	@GetMapping
-	public List<Transaction> getAll()
-	{
-		return transactionService.getAll();
+	public List<TransactionDto> getAllTransactions() {
+	    return service.getAllTransactions();
 	}
 	
-	//get id
-	@GetMapping("/{id}")
-	public Transaction getById(@PathVariable Integer id)
-	{
-		return transactionService.getById(id);
-	}
+	@PreAuthorize("hasAnyAuthority('ADMIN','ANALYST','VIEWER')")
+    @GetMapping("/{userId}")
+    public List<TransactionDto> getAll(@PathVariable Long userId) 
+    {
+        return service.getAll(userId);
+    }
 	
-	//delete
-	@DeleteMapping("/{id}/user/{userId}")
-	public String delete(@PathVariable Integer id, @PathVariable Integer userId)
-	{
-	    transactionService.delete(id, userId);
-	    return "Transaction deleted successfully";
-	}
+	@PreAuthorize("hasAuthority('ADMIN')")
+    @PutMapping("/{id}")
+    public String updateTransaction(@PathVariable Long id,@RequestBody TransactionDto dto) 
+    {
+        service.updateTransaction(id, dto);
+        return "update transaction successfully";
+        
+    }
+
+	@PreAuthorize("hasAuthority('ADMIN')")
+    @DeleteMapping("/{id}")
+    public String delete(@PathVariable Long id) 
+    {
+        service.delete(id);
+        return "transaction deleted successfully";
+    }
 }

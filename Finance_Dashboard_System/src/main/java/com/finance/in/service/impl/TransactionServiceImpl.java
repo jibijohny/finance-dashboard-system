@@ -11,6 +11,7 @@ import com.finance.in.dto.TransactionDto;
 import com.finance.in.entity.Transaction;
 import com.finance.in.entity.User;
 import com.finance.in.exception.ResourceNotFoundException;
+import com.finance.in.mapper.Mapper;
 import com.finance.in.repository.TransactionRepository;
 import com.finance.in.repository.UserRepository;
 import com.finance.in.service.TransactionService;
@@ -18,49 +19,68 @@ import com.finance.in.service.TransactionService;
 public class TransactionServiceImpl implements TransactionService
 {
 	@Autowired
-	private TransactionRepository transactionRepository;
+	private TransactionRepository transactionRepo;
 	@Autowired
-    private UserRepository userRepository;
+    private UserRepository userRepo;
 
-	@Override
-	public Transaction save(TransactionDto dto)
+	public TransactionDto save(TransactionDto dto)
 	{
-		Transaction ts=new Transaction();
-		ts.setAmount(dto.getAmount());
-		ts.setType(dto.getType());
-		ts.setCategory(dto.getCategory());
-		ts.setDate(dto.getDate());
-		ts.setNotes(dto.getNotes());
-		User user = userRepository.findById(dto.getuserId())
-		        .orElseThrow(() -> new RuntimeException("User not found"));
-		ts.setUser(user);
-		return transactionRepository.save(ts);
+		User user = userRepo.findById(dto.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
+		Transaction t=Mapper.toEntity(dto, user);
+		transactionRepo.save(t);
+		return dto;
 	}
-	@Override
-	public List<Transaction>getAll()
+	
+	public List<TransactionDto> getAllTransactions() {
+	    return transactionRepo.findAll().stream().map(t -> {
+	        TransactionDto dto = new TransactionDto();
+	        dto.setId(t.getId());
+	        dto.setAmount(t.getAmount());
+	        dto.setType(t.getType());
+	        dto.setDate(t.getDate());
+	        return dto;
+	    }).toList();
+	}
+	
+	public List<TransactionDto>getAll(Long userId)
 	{
-		return transactionRepository.findAll();
+		return transactionRepo.findByUserId(userId).stream().map(t->
+		{
+			TransactionDto dto=new TransactionDto();
+			dto.setId(t.getId());
+			dto.setAmount(t.getAmount());
+			dto.setType(t.getType());
+			dto.setCategory(t.getCategory());
+			dto.setDate(t.getDate());
+			dto.setNotes(t.getNotes());
+			return dto;
+		}).toList();
 	}
 	
 	@Override
-	public void delete(Integer id,Integer userId)
+	public Transaction updateTransaction(Long id, TransactionDto dto) {
+
+	    Transaction transaction = transactionRepo.findById(id)
+	            .orElseThrow(() -> new RuntimeException("Transaction not found"));
+
+	    // 🔁 Update fields
+	    transaction.setAmount(dto.getAmount());
+	    transaction.setType(dto.getType());
+	    transaction.setDate(dto.getDate());
+	    transaction.setCategory(dto.getCategory());
+	    transaction.setNotes(dto.getNotes());
+
+	    return transactionRepo.save(transaction);
+	}
+	public void delete(Long id)
 	{
-		// Get user
-	    User user = userRepository.findById(userId)
-	            .orElseThrow(() -> new RuntimeException("User not found"));
-
-	    // ROLE CHECK
-	    if (!user.getRole().equalsIgnoreCase("ADMIN")) {
-	        throw new RuntimeException("Only ADMIN can delete");
-	    }
-
-		Transaction ts=getById(id);
-		transactionRepository.delete(ts);
+		transactionRepo.deleteById(id);
 	}
 	@Override
-	public Transaction getById(Integer id) {
+	public Transaction getById(Long id) {
 		// TODO Auto-generated method stub
 		return null;
 	}
+
 	
 }

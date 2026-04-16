@@ -2,9 +2,11 @@ package com.finance.in.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.finance.in.dto.DashboardResponse;
 import com.finance.in.service.DashboardService;
 
 @RestController
@@ -12,23 +14,11 @@ import com.finance.in.service.DashboardService;
 public class DashboardController 
 {
 	@Autowired
-    private DashboardService dashboardService;
+    private DashboardService Service;
 
-    // Total Income
-    @GetMapping("/income/{userId}")
-    public Double getIncome() {
-        return dashboardService.getTotalIncome();
-    }
-
-    // Total Expense
-    @GetMapping("/expense/{userId}")
-    public Double getExpense() {
-        return dashboardService.getTotalExpense();
-    }
-
-    // Balance
-    @GetMapping("/balance/{userId}")
-    public Double getBalance() {
-        return dashboardService.getBalance();
+	@GetMapping("/{userId}")
+    public DashboardResponse getSummary(@PathVariable Long userId) 
+	{
+        return Service.getSummary(userId);
     }
 }

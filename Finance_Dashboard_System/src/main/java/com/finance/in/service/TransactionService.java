@@ -7,9 +7,11 @@ import com.finance.in.entity.Transaction;
 
 public interface TransactionService 
 {
-	Transaction save(TransactionDto dto);
-	List<Transaction>getAll();
-	Transaction getById(Integer id);
-	void delete(Integer id,Integer userId);
+	TransactionDto save(TransactionDto dto);
+	List<TransactionDto>getAll(Long userId);
+	Transaction getById(Long id);
+	void delete(Long id);
+	Transaction updateTransaction(Long id, TransactionDto dto);
+	List<TransactionDto> getAllTransactions();
  
 }

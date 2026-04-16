@@ -15,7 +15,7 @@ public class Transaction
 {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private int id;
+	private Long id;
 	private double amount;
 	private String type;//income,expense
 	private String category;
@@ -23,14 +23,14 @@ public class Transaction
 	private String notes;
 	
 	@ManyToOne
-	 @JoinColumn(name = "user_id")
-	private User user;
+	 @JoinColumn(name = "userid")//only userid in db
+	private User user;//all user data holds the user object
 
-	public int getId() {
+	public Long getId() {
 		return id;
 	}
 
-	public void setId(int id) {
+	public void setId(Long id) {
 		this.id = id;
 	}
 

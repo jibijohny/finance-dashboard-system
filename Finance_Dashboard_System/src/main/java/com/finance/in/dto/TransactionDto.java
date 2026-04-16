@@ -8,18 +8,26 @@ import jakarta.validation.constraints.Positive;
 
 public class TransactionDto 
 {
-	@NotNull(message = "User ID is required")
-	private int userid;
+	private Long id;
 	
-	public int getuserId() {
-		return userid;
+	@NotNull(message = "User ID is required")
+	private Long userId;
+	
+	public Long getUserId() {
+		return userId;
 	}
-	public void setId(int userid) {
-		this.userid = userid;
+	public void setUserId(Long userid) {
+		this.userId = userid;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
 	}
 	@NotNull(message = "Amount is required")
 	@Positive
-	private double amount;
+	private Double amount;
 	
 	@NotBlank(message = "Type is required")
 	private String type;
@@ -29,10 +37,10 @@ public class TransactionDto
 	
 	private String category;
 	private String notes;
-	public double getAmount() {
+	public Double getAmount() {
 		return amount;
 	}
-	public void setAmount(double amount) {
+	public void setAmount(Double amount) {
 		this.amount = amount;
 	}
 	public String getType() {

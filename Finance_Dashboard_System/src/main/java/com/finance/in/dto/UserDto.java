@@ -5,15 +5,32 @@ import jakarta.validation.constraints.NotBlank;
 
 public class UserDto 
 {
+	 private Long id; 
+	 
 	@NotBlank(message = "Name is required")
 	private String name;
 	
+	private String password;
+	
+	public String getPassword() {
+		return password;
+	}
+	public void setPassword(String password) {
+		this.password = password;
+	}
 	@Email(message = "Invalid Email")
 	@NotBlank(message = "mail is required")
 	private String email;
 	
 	@NotBlank(message = "Role is required")
 	private String role;
+	
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
 	private boolean active;
 	public String getName() {
 		return name;
