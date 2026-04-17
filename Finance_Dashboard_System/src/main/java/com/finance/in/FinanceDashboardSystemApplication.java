@@ -16,7 +16,7 @@ public class FinanceDashboardSystemApplication
 	{
 		SpringApplication.run(FinanceDashboardSystemApplication.class, args);
 	}
-		/*@Bean
+		@Bean
 		CommandLineRunner init(UserRepository repo) 
 		{
 		    return args -> 
@@ -33,6 +33,6 @@ public class FinanceDashboardSystemApplication
 		            repo.save(admin);
 		        }
 		    };
-		}*/
+		}
 }
 
